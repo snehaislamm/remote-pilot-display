@@ -1,0 +1,722 @@
+/* Design tokens. Dark theme: standard for cockpit and control-room displays (less glare, colours pop). */
+:root {
+  --bg: #0a0e13;
+  --panel: #121923;
+  --panel-2: #18212d;
+  --line: #263244;
+  --text: #dbe3ee;
+  --muted: #8796ab;
+  --ok: #3ddc84; /* engaged / normal */
+  --warning: #ff4d4f; /* act now */
+  --caution: #ffb020; /* act soon */
+  --advisory: #4cc9f0; /* awareness */
+  --stale: #7b8798;
+  --sky: #24537f;
+  --ground: #6a4a2c;
+  --radius: 8px;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--advisory);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+}
+
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Status bar ---------- */
+.status-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+.ident {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8px;
+  margin-right: auto;
+}
+.ident-name {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ident-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+.annunciator {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 110px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.ann-label {
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.ann-value {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+}
+.ann-detail {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+}
+.annunciator.ok .ann-value {
+  color: var(--ok);
+}
+.annunciator.caution {
+  border-color: var(--caution);
+}
+.annunciator.caution .ann-value {
+  color: var(--caution);
+}
+.annunciator.warning {
+  border-color: var(--warning);
+}
+.annunciator.warning .ann-value {
+  color: var(--warning);
+}
+.masters {
+  display: flex;
+  gap: 8px;
+}
+.master {
+  width: 92px;
+  border-radius: 6px;
+  border: 2px solid var(--line);
+  background: #0d1218;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+.master-warning.on {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: #1a0000;
+  animation: flash 1s steps(2, start) infinite;
+}
+.master-caution.on {
+  background: var(--caution);
+  border-color: var(--caution);
+  color: #1a1000;
+  animation: flash 1s steps(2, start) infinite;
+}
+@keyframes flash {
+  to {
+    filter: brightness(0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .master.on {
+    animation: none;
+  }
+}
+.clock {
+  font-family: var(--mono);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(300px, 1.15fr) minmax(320px, 1.25fr) minmax(260px, 1fr);
+  grid-template-areas:
+    'flight alerts systems'
+    'commands log log';
+}
+.flight-data {
+  grid-area: flight;
+}
+.alerts {
+  grid-area: alerts;
+}
+.systems {
+  grid-area: systems;
+}
+.commands {
+  grid-area: commands;
+}
+.log {
+  grid-area: log;
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'flight alerts'
+      'systems commands'
+      'log log';
+  }
+}
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'alerts' 'flight' 'systems' 'commands' 'log';
+  }
+}
+
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count {
+  color: var(--text);
+}
+
+/* ---------- Stale data ---------- */
+.panel.stale .readouts,
+.panel.stale .adi,
+.panel.stale .gauge {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.panel.stale::after {
+  content: '';
+  position: absolute;
+  inset: 36px 6px 6px;
+  border-radius: 6px;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(255, 176, 32, 0.12) 0 6px, transparent 6px 14px);
+}
+.stale-badge {
+  margin-left: auto;
+  color: var(--caution);
+  border: 1px solid var(--caution);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Flight data ---------- */
+.flight-grid {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.adi {
+  width: 180px;
+  height: 180px;
+  flex: none;
+  margin: 0 auto;
+}
+.adi-sky {
+  fill: var(--sky);
+}
+.adi-ground {
+  fill: var(--ground);
+}
+.adi-horizon {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.adi-ladder {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.8;
+}
+.adi-ladder-text {
+  fill: #fff;
+  font-size: 9px;
+  font-family: var(--mono);
+}
+.adi-rim {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.adi-aircraft {
+  fill: none;
+  stroke: #ffd23f;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adi-aircraft-dot,
+.adi-roll-pointer {
+  fill: #ffd23f;
+}
+.adi-roll-index {
+  fill: #fff;
+}
+.readouts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 8px;
+  min-width: 230px;
+}
+.readout {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.readout-label {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.readout-value {
+  font-family: var(--mono);
+  font-size: 22px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.readout-unit {
+  align-self: end;
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: 4px;
+}
+
+/* ---------- Alerts ---------- */
+.all-clear {
+  padding: 18px 0;
+  text-align: center;
+}
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.alert {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  border: 1px solid var(--line);
+  border-left-width: 6px;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+}
+.alert-main {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.alert-level {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.alert-message {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+}
+.alert-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.alert-state {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px dashed var(--muted);
+  padding: 0 5px;
+  border-radius: 3px;
+}
+.alert-guidance {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.ack {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  border: 1px solid currentColor;
+  background: transparent;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.alert-warning {
+  border-left-color: var(--warning);
+}
+.alert-warning .alert-level {
+  background: var(--warning);
+  color: #1a0000;
+}
+.alert-warning .alert-message,
+.alert-warning .ack {
+  color: var(--warning);
+}
+.alert-caution {
+  border-left-color: var(--caution);
+}
+.alert-caution .alert-level {
+  background: var(--caution);
+  color: #1a1000;
+}
+.alert-caution .alert-message,
+.alert-caution .ack {
+  color: var(--caution);
+}
+.alert-advisory {
+  border-left-color: var(--advisory);
+}
+.alert-advisory .alert-level {
+  background: var(--advisory);
+  color: #001820;
+}
+.alert-advisory .alert-message {
+  color: var(--advisory);
+}
+.alert.acked:not(.cleared) {
+  background: transparent;
+}
+.alert.cleared {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+/* ---------- Systems ---------- */
+.gauge {
+  margin-bottom: 14px;
+}
+.gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.gauge-label {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.gauge-value {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-unit {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.gauge-track {
+  position: relative;
+  height: 12px;
+  background: #0d1218;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.gauge-fill {
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.2s linear;
+}
+.gauge-caution .gauge-fill {
+  background: var(--caution);
+}
+.gauge-warning .gauge-fill {
+  background: var(--warning);
+}
+.gauge-caution .gauge-value {
+  color: var(--caution);
+}
+.gauge-warning .gauge-value {
+  color: var(--warning);
+}
+.gauge-mark {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+}
+.mark-caution {
+  background: var(--caution);
+}
+.mark-warning {
+  background: var(--warning);
+}
+.xtk-track {
+  background: #0d1218;
+}
+.xtk-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--muted);
+}
+.xtk-limit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--caution);
+  opacity: 0.7;
+}
+.xtk-pointer {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 8px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: var(--ok);
+  transition: left 0.2s linear;
+}
+.xtk.gauge-caution .xtk-pointer {
+  background: var(--caution);
+}
+.limits-note {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- Commands ---------- */
+.cmd-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cmd {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.cmd:hover:not(:disabled) {
+  border-color: var(--advisory);
+}
+.cmd:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.cmd-critical {
+  border-color: var(--caution);
+  color: var(--caution);
+}
+.cmd-note {
+  color: var(--caution);
+  margin: 8px 0 0;
+  font-size: 12.5px;
+}
+.confirm {
+  margin-top: 10px;
+  border: 1px solid var(--caution);
+  border-radius: 6px;
+  padding: 10px;
+  background: rgba(255, 176, 32, 0.08);
+}
+.confirm p {
+  margin: 0 0 8px;
+}
+.countdown {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+.confirm-yes {
+  background: var(--caution);
+  color: #1a1000;
+  border-color: var(--caution);
+}
+.cmd-status {
+  margin-top: 10px;
+  min-height: 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.pending {
+  color: var(--advisory);
+}
+.result-acknowledged {
+  color: var(--ok);
+}
+.result-rejected,
+.result-timeout {
+  color: var(--caution);
+}
+
+/* ---------- Event log ---------- */
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.log-list li {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid #1b2430;
+}
+.log-list time {
+  color: var(--muted);
+  flex: none;
+}
+.log-warning span {
+  color: var(--warning);
+}
+.log-caution span {
+  color: var(--caution);
+}
+.log-advisory span {
+  color: var(--advisory);
+}
+.log-test span {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- Test harness (visibly separate from the pilot display) ---------- */
+.harness {
+  border: 1px dashed #4a5568;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  background: repeating-linear-gradient(135deg, #10151c 0 10px, #0d1218 10px 20px);
+}
+.harness h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.harness-note {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 8px;
+}
+.harness-faults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.fault {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.fault.on {
+  color: var(--caution);
+}
+.harness-speed {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.harness-speed button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 10px;
+}
+.harness-speed button.on {
+  border-color: var(--advisory);
+  color: var(--advisory);
+}
+.disclaimer {
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}

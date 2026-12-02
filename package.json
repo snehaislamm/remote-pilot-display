@@ -1,0 +1,29 @@
+{
+  "name": "remote-pilot-display",
+  "version": "1.0.0",
+  "description": "Concept ground-station display for supervising an automated aircraft: live telemetry, data freshness, prioritized alerts, two-step commands, and a fault-injection test harness.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/build.mjs --serve",
+    "build": "node scripts/build.mjs",
+    "test": "tsx --test tests/unit/*.test.ts",
+    "test:e2e": "npm run build && node --test tests/e2e/display.e2e.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.0",
+    "playwright": "^1.63.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.0"
+  }
+}
